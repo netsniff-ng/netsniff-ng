@@ -51,7 +51,7 @@ libnet_ptag_t  create_eth_frame (libnet_t *l, libnet_ptag_t  t3, libnet_ptag_t  
    char *saveptr, *ptrsubstring, substring[16], tmp[4*MAX_8021Q_TAGS];
    u_int8_t  CoS;       // 0..7
    u_int16_t vlan;      // 12 bit value (0..4095)
-   u_int8_t dot1Q[4*MAX_8021Q_TAGS], *ptr;
+   u_int8_t dot1Q[4*MAX_8021Q_TAGS];
    u_int16_t dot1Q_eth_type=0x8100;
    int bytecnt=0;
 
@@ -235,11 +235,9 @@ libnet_ptag_t  create_eth_frame (libnet_t *l, libnet_ptag_t  t3, libnet_ptag_t  
 	     
 	     dot1Q[bytecnt+0]=0x81;
 	     dot1Q[bytecnt+1]=0x00;
-	     ptr = (u_int8_t*) &vlan;
-	     dot1Q[bytecnt+3]=*ptr;
-	     ptr++;
-	     *ptr = *ptr ^ (CoS<<5);  // add CoS 
-	     dot1Q[bytecnt+2]=*ptr;
+	     // TCI in network byte order on any host: CoS in the top 3 bits
+	     dot1Q[bytecnt+2]=(u_int8_t) ((CoS << 5) | (vlan >> 8));
+	     dot1Q[bytecnt+3]=(u_int8_t) (vlan & 0xff);
 	     //check:
 	     //printf("%02x %02x %02x %02x\n",dot1Q[bytecnt+0],dot1Q[bytecnt+1],dot1Q[bytecnt+2],dot1Q[bytecnt+3]);
 	     bytecnt+=4; // next tag (note that bytecnt will finally hold the number of used bytes!)
@@ -257,10 +255,8 @@ libnet_ptag_t  create_eth_frame (libnet_t *l, libnet_ptag_t  t3, libnet_ptag_t  
 	  }
 	
 	// now add official EtherType for the payload (this has been determined some lines above)
-	ptr = (u_int8_t*) & tx.eth_type;
-	tx.eth_payload[i+1]= *ptr;
-	ptr++;
-	tx.eth_payload[i]= *ptr;
+	tx.eth_payload[i]= (u_int8_t) (tx.eth_type >> 8);
+	tx.eth_payload[i+1]= (u_int8_t) (tx.eth_type & 0xff);
 	offset = i+2;
 
 	// -
