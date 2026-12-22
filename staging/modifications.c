@@ -62,23 +62,17 @@ void rand_addr(u_int8_t *addr)
 // The actual RTP message is stored in tx.udp_payload.
 int update_RTP(libnet_t *l, libnet_ptag_t t)
 {
-	u_int8_t *ptr;
 	struct mz_timestamp ts;
 	
 	tx.rtp_sqnr++;
 	tx.rtp_stmp+=160; // TODO: different values for different codecs
 	
 	// update SQNR
-	ptr = (u_int8_t*) &tx.rtp_sqnr;
-	tx.udp_payload[2] = *(ptr+1);
-	tx.udp_payload[3] = *ptr;
+	tx.udp_payload[2] = tx.rtp_sqnr >> 8;
+	tx.udp_payload[3] = tx.rtp_sqnr;
 
 	// update official timestamp
-	ptr = (u_int8_t*) &tx.rtp_stmp;
-	tx.udp_payload[4] = *(ptr+3);
-	tx.udp_payload[5] = *(ptr+2);
-	tx.udp_payload[6] = *(ptr+1);
-	tx.udp_payload[7] = *ptr;
+	mops_hton4 (&tx.rtp_stmp, &tx.udp_payload[4]);
 
    
 	// update own timestamp
