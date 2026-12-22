@@ -27,6 +27,7 @@
 #include "mz.h"
 #include "cli.h"
 
+#include <endian.h>
 
 
 #define MZ_ARP_HELP \
@@ -717,6 +718,8 @@ int send_bpdu(void) {
    if (bpdumode==1)    // Prepare CONFIGURATION BPDU:
      {
 
+	// libnet copies the four timers as they are in memory. The fields count
+	// 1/256 sec, so with the low byte first, values up to 255 are seconds.
 	t = libnet_build_stp_conf (id, 
 				   version, 
 				   bpdu_type,
@@ -725,10 +728,10 @@ int send_bpdu(void) {
 				   root_pc, 
 				   bridge_id,
 				   port_id, 
-				   message_age, 
-				   max_age,
-				   hello_time, 
-				   f_delay,
+				   htole16(message_age),
+				   htole16(max_age),
+				   htole16(hello_time),
+				   htole16(f_delay),
 				   (bpdu_payload_s) ? bpdu_payload : NULL,
 				   bpdu_payload_s,
 				   l, 
