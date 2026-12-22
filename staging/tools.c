@@ -366,7 +366,7 @@ int get_ip_range_dst (char *arg)
 	tx.ip_dst_start = (str2ip32 (start_str) & mask) +1; // the '+1' is to ensure that we do not start with the net-id
 	tx.ip_dst_stop = tx.ip_dst_start | invmask; 
 	tx.ip_dst_h = tx.ip_dst_start; 
-	tx.ip_dst = str2ip32_rev (start_str) | 0x01000000; // the '0x01000000' is to ensure that we do not start with the net-id
+	tx.ip_dst = str2ip32_rev (start_str) | htonl(1); // the 'htonl(1)' is to ensure that we do not start with the net-id
 	tx.ip_dst_isrange = 1;
 	return 0;
      }
@@ -465,7 +465,7 @@ int get_ip_range_src (char *arg)
 	tx.ip_src_start = (str2ip32 (start_str) & mask) +1; // the '+1' is to ensure that we do not start with the net-id
 	tx.ip_src_stop = tx.ip_src_start | invmask; 
 	tx.ip_src_h = tx.ip_src_start; 
-	tx.ip_src = str2ip32_rev (start_str) | 0x01000000; // the '0x01000000' is to ensure that we do not start with the net-id
+	tx.ip_src = str2ip32_rev (start_str) | htonl(1); // the 'htonl(1)' is to ensure that we do not start with the net-id
 	tx.ip_src_isrange = 1;
 	return 0;
      }

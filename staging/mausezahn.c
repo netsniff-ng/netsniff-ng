@@ -433,7 +433,6 @@ int getopts (int argc, char *argv[])
 	unsigned int time_factor;
 	char *packet_type=NULL, *mops_type=NULL;
 	char *dum;
-	unsigned char *dum1, *dum2;
 	bool do_help = false;
 
 	libnet_t       *l;
@@ -866,44 +865,17 @@ int getopts (int argc, char *argv[])
 		// Initialize tx.ip_src_h and tx.ip_dst_h which are used by 'print_frame_details()' 
 		// in verbose mode. See 'modifications.c'.
 
-		if (tx.ip_src_rand) { // ip_src_h already given, convert to ip_src
-			dum1 = (unsigned char*) &tx.ip_src_h;
-			dum2 = (unsigned char*) &tx.ip_src;
-		}
-		else { // ip_src already given, convert to ip_src_h
-			if (ipv6_mode) {
-				if (tx.ip_src_isrange) {
-					tx.ip6_src = tx.ip6_src_start;
-				}
-			} else {
-				dum1 = (unsigned char*) &tx.ip_src;
-				dum2 = (unsigned char*) &tx.ip_src_h;
-			}
-		}
-
 		if (ipv6_mode) {
-			if (tx.ip_dst_isrange) {
+			if (tx.ip_src_isrange && !tx.ip_src_rand)
+				tx.ip6_src = tx.ip6_src_start;
+			if (tx.ip_dst_isrange)
 				tx.ip6_dst = tx.ip6_dst_start;
-			}
 		} else {
-			*dum2 = *(dum1+3);
-			dum2++;
-			*dum2 = *(dum1+2);
-			dum2++;
-			*dum2 = *(dum1+1);
-			dum2++;
-			*dum2 = *dum1;
-
-			dum1 = (unsigned char*) &tx.ip_dst;
-			dum2 = (unsigned char*) &tx.ip_dst_h;
-
-			*dum2 = *(dum1+3);
-			dum2++;
-			*dum2 = *(dum1+2);
-			dum2++;
-			*dum2 = *(dum1+1);
-			dum2++;
-			*dum2 = *dum1;
+			if (tx.ip_src_rand) // ip_src_h already given, convert to ip_src
+				tx.ip_src = htonl(tx.ip_src_h);
+			else // ip_src already given, convert to ip_src_h
+				tx.ip_src_h = ntohl(tx.ip_src);
+			tx.ip_dst_h = ntohl(tx.ip_dst);
 		}
 
 		libnet_destroy(l);
