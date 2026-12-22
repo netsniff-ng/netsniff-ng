@@ -191,6 +191,18 @@ int get_if_addr (char *ifname, u_int8_t *ip, u_int8_t *mac)
 
 
 
+// Splits an IPv4 address as printed in /proc/net/route (the 32-bit word in
+// network byte order, printed as a host integer) into its four bytes.
+static void route2ip (const char *str, unsigned int ip[4])
+{
+	u_int32_t n = strtoul(str, NULL, 16);
+	u_int8_t *x = (u_int8_t*) &n;
+	int i;
+
+	for (i=0; i<4; i++) ip[i] = x[i];
+}
+
+
 // For a given device name, find out the following parameters:
 // 
 //  - MTU
@@ -245,7 +257,7 @@ int get_dev_params (char *name)
 			// Determine network
 			if ((strncmp(f[nw],"00000000",8)!=0) && (strncmp(f[gw],"00000000",8)==0)) {
 				// ignore 169.254 and 127 networks
-				sscanf(f[nw],"%02x%02x%02x%02x",&tmp[3], &tmp[2], &tmp[1], &tmp[0]);
+				route2ip(f[nw], tmp);
 				if ((tmp[0]!=127) && (tmp[0]!=169)) {
 					nw_found=1;
 					net[0]=tmp[0];
@@ -253,7 +265,7 @@ int get_dev_params (char *name)
 					net[2]=tmp[2];
 					net[3]=tmp[3];
 					// also get mask for that network
-					sscanf(f[mk],"%02x%02x%02x%02x",&tmp[3], &tmp[2], &tmp[1], &tmp[0]);
+					route2ip(f[mk], tmp);
 					mask[0]=tmp[0];
 					mask[1]=tmp[1];
 					mask[2]=tmp[2];
@@ -262,7 +274,7 @@ int get_dev_params (char *name)
 			}
 			// Determine gateway
 			if ((strncmp(f[nw],"00000000",8)==0) && (strncmp(f[gw],"00000000",8)!=0)) {
-				sscanf(f[gw],"%02x%02x%02x%02x",&dgw[3], &dgw[2], &dgw[1], &dgw[0]);
+				route2ip(f[gw], dgw);
 				gw_found=1;
 			}
 		}
