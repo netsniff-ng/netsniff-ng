@@ -40,7 +40,6 @@ int mops_update (struct mops *mp)
 		t,    // temp
 		fp=0; // frame pointer; always points to NEXT byte
 	
-	char *x;
 	u_int8_t  t8=0;  // temp 8 bits
 	u_int16_t t16; // temp 16 bits
 	
@@ -76,9 +75,8 @@ int mops_update (struct mops *mp)
 	if (mp->use_SNAP)  // note that if use_SNAP is set, then the 'else if' below is ignored!
 	{
 		// 802.3 length
-		x = (char*) &mp->eth_len;
-		mp->frame[fp++] = *(x+1);
-		mp->frame[fp++] = *x;
+		mops_hton2 ( &mp->eth_len, &mp->frame[fp] );
+		fp+=2;
 		// SNAP
 		t = mp->eth_snap_s;
 		for (i=0; i<t; i++)	
@@ -89,9 +87,8 @@ int mops_update (struct mops *mp)
 	else if (mp->use_ETHER) // add TYPE field (note the ELSE IF here!)
 	{
 		// EtherType 
-		x = (char*) &mp->eth_type;
-		mp->frame[fp++] = *(x+1);
-		mp->frame[fp++] = *x;
+		mops_hton2 ( &mp->eth_type, &mp->frame[fp] );
+		fp+=2;
 	}
 	// alternatively the user specified whole raw frame
    	// 
