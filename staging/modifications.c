@@ -62,23 +62,17 @@ void rand_addr(u_int8_t *addr)
 // The actual RTP message is stored in tx.udp_payload.
 int update_RTP(libnet_t *l, libnet_ptag_t t)
 {
-	u_int8_t *ptr;
 	struct mz_timestamp ts;
 	
 	tx.rtp_sqnr++;
 	tx.rtp_stmp+=160; // TODO: different values for different codecs
 	
 	// update SQNR
-	ptr = (u_int8_t*) &tx.rtp_sqnr;
-	tx.udp_payload[2] = *(ptr+1);
-	tx.udp_payload[3] = *ptr;
+	tx.udp_payload[2] = tx.rtp_sqnr >> 8;
+	tx.udp_payload[3] = tx.rtp_sqnr;
 
 	// update official timestamp
-	ptr = (u_int8_t*) &tx.rtp_stmp;
-	tx.udp_payload[4] = *(ptr+3);
-	tx.udp_payload[5] = *(ptr+2);
-	tx.udp_payload[6] = *(ptr+1);
-	tx.udp_payload[7] = *ptr;
+	mops_hton4 (&tx.rtp_stmp, &tx.udp_payload[4]);
 
    
 	// update own timestamp
@@ -117,7 +111,6 @@ int update_RTP(libnet_t *l, libnet_ptag_t t)
 // 
 int update_IP_SA (libnet_t *l, libnet_ptag_t t)
 {
-   u_int8_t *x, *y;  
    int i=0;
    
    if (ipv6_mode) {
@@ -140,16 +133,7 @@ int update_IP_SA (libnet_t *l, libnet_ptag_t t)
      }
    
    // Now convert "tx.ip_src_h" into "tx.ip_src" which is in 'Network Byte Order':
-   x = (unsigned char*) &tx.ip_src_h;
-   y = (unsigned char*) &tx.ip_src;
-   
-   *y = *(x+3);
-   y++;
-   *y = *(x+2);
-   y++;
-   *y = *(x+1);
-   y++;
-   *y = *x;
+   tx.ip_src = htonl(tx.ip_src_h);
    
    // TODO: Omit certain IP addresses:
    //       E.g. if (rand_ip == tx.ip_src) goto rand_again;  // never use true interface IP
@@ -229,7 +213,6 @@ update_IP6_SA(libnet_t *l, libnet_ptag_t t)
 // 
 int update_IP_DA(libnet_t *l, libnet_ptag_t t)
 {
-   u_int8_t *x, *y;  
    int i=0;
 
    if (ipv6_mode) {
@@ -249,16 +232,7 @@ int update_IP_DA(libnet_t *l, libnet_ptag_t t)
    
    // Now convert "tx.ip_dst_h" into "tx.ip_dst" which is in 'Network Byte Order':
 
-   x = (unsigned char*) &tx.ip_dst_h;
-   y = (unsigned char*) &tx.ip_dst;
-   
-   *y = *(x+3);
-   y++;
-   *y = *(x+2);
-   y++;
-   *y = *(x+1);
-   y++;
-   *y = *x;
+   tx.ip_dst = htonl(tx.ip_dst_h);
 
    
    // TODO: Omit certain IP addresses:
@@ -699,8 +673,8 @@ int print_frame_details(void)
      }
 
    
-   dum1 =  (unsigned char*) &tx.ip_src_h;
-   dum2 = (unsigned char*) &tx.ip_dst_h;
+   dum1 =  (unsigned char*) &tx.ip_src;
+   dum2 = (unsigned char*) &tx.ip_dst;
    if (mode==IP) {
      (void) bs2str(tx.ip_payload, pld, tx.ip_payload_s);
    } else {
@@ -721,7 +695,7 @@ int print_frame_details(void)
 	     "SA=%u.%u.%u.%u, DA=%u.%u.%u.%u,\n"
 	     "      payload=%s\n", tx.ip_len, tx.ip_tos,
 	     tx.ip_id, tx.ip_frag, tx.ip_ttl, tx.ip_proto, tx.ip_sum,
-	     *(dum1+3),*(dum1+2),*(dum1+1),*(dum1), *(dum2+3),*(dum2+2),*(dum2+1),*(dum2+0), pld);
+	     *(dum1),*(dum1+1),*(dum1+2),*(dum1+3), *(dum2),*(dum2+1),*(dum2+2),*(dum2+3), pld);
    }
    
    if ((mode==UDP)||(mode==DNS)||(mode==RTP))

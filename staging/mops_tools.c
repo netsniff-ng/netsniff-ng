@@ -43,25 +43,21 @@ inline void mops_flags (u_int8_t *target, u_int8_t *flag, int shift)
 
 inline void mops_hton2 (u_int16_t *host16, u_int8_t *net16)
 {
-   char *x;
+   u_int16_t x;
    
-   x = (char*) host16;
-   
-   *(net16++) = *(x+1);
-   *net16 = *x;
+   memcpy(&x, host16, 2); // host16 may be unaligned (packed structs)
+   x = htons(x);
+   memcpy(net16, &x, 2);
 }
 
 
 inline void mops_hton4 (u_int32_t *host32, u_int8_t *net32)
 {
-   char *x;
+   u_int32_t x;
    
-   x = (char*) host32;
-   
-   *(net32++) = *(x+3);
-   *(net32++) = *(x+2);
-   *(net32++) = *(x+1);
-   *(net32) = *x;
+   memcpy(&x, host32, 4); // see above
+   x = htonl(x);
+   memcpy(net32, &x, 4);
 }
 
 
@@ -102,10 +98,8 @@ int mops_msg_add_field (struct mops *mp, u_int8_t data, int shift)
 // Adds two bytes in network byte order to msg
 int mops_msg_add_2bytes (struct mops *mp, u_int16_t data)
 {
-   char *x;
-   x = (char*) &data;
-   mp->msg[mp->msg_s++] = *(x+1);
-   mp->msg[mp->msg_s++] = *(x);
+   mops_hton2(&data, &mp->msg[mp->msg_s]);
+   mp->msg_s += 2;
    return 0;
 }
 
@@ -113,12 +107,8 @@ int mops_msg_add_2bytes (struct mops *mp, u_int16_t data)
 // Adds four bytes in network byte order to msg
 int mops_msg_add_4bytes (struct mops *mp, u_int32_t data)
 {
-   char *x;
-   x = (char*) &data;
-   mp->msg[mp->msg_s++] = *(x+3);
-   mp->msg[mp->msg_s++] = *(x+2);
-   mp->msg[mp->msg_s++] = *(x+1);
-   mp->msg[mp->msg_s++] = *(x);
+   mops_hton4(&data, &mp->msg[mp->msg_s]);
+   mp->msg_s += 4;
    return 0;
 }
 

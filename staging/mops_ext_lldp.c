@@ -404,15 +404,13 @@ int mops_lldp_opt_tlv_org (struct mops *mp,
 		       u_int8_t *inf)
 {
 	u_int8_t tmp[512];
-	u_int8_t *x;
 	u_int32_t oui_n = (u_int32_t) oui;
 	
 	if ((len>507) || (subtype>255) || (oui_n>0xffffff)) return 0;
 
-	x = (u_int8_t *) &oui_n;
-	tmp[0] = *(x+2);
-	tmp[1] = *(x+1);
-	tmp[2] = *x;
+	tmp[0] = oui_n >> 16;
+	tmp[1] = oui_n >> 8;
+	tmp[2] = oui_n;
 	tmp[3] = (u_int8_t) subtype;
 	memcpy((void*) (tmp+4), (void*) inf, len);
 	return mops_lldp_opt_tlv(mp, 127, len+4, tmp);

@@ -542,7 +542,6 @@ int dns_get_query(char* argval)
    char *token, *field, *saveptr1=NULL, *saveptr2=NULL;
    int i,j, cnt;
    u_int16_t tmp;
-   unsigned char *x;
    
    i=0;
    
@@ -582,11 +581,9 @@ int dns_get_query(char* argval)
 	     tmp = (u_int16_t) str2int (field);
 	  }
 
-	x = (unsigned char*) &tmp;
-
-	gbuf[i] = *(x+1);
+	gbuf[i] = tmp >> 8;
 	i++;
-	gbuf[i] = *x;
+	gbuf[i] = tmp;
 	i++;
      }
    else // use default type=A
@@ -677,11 +674,8 @@ int dns_get_answer(char* argval)
    char field1[512], field2[512], field3[512];
    int i, len, num_params;
    u_int16_t TYPE=1; // A
-   u_int8_t *ptrTYPE;
    u_int32_t TTL=0;
-   u_int8_t *ptrTTL;
    u_int16_t RDLEN;
-   u_int8_t *ptrRDLEN;
    u_int8_t rdata[512];
    
    field1[0]='\0';
@@ -753,9 +747,8 @@ int dns_get_answer(char* argval)
    else // type must be given as number
      {
 	TYPE = (u_int16_t) str2int(field1);
-	ptrTYPE = (u_int8_t*) &TYPE;
-	gbuf[0]=*(ptrTYPE+1);
-	gbuf[1]=*(ptrTYPE);
+	gbuf[0]=TYPE >> 8;
+	gbuf[1]=TYPE;
      }
    
    
@@ -764,11 +757,10 @@ int dns_get_answer(char* argval)
    
    //// TTL
    TTL = (u_int32_t) str2int(field2);
-   ptrTTL = (u_int8_t*) &TTL; 
-   gbuf[4]= *(ptrTTL+3);
-   gbuf[5]= *(ptrTTL+2); 
-   gbuf[6]= *(ptrTTL+1); 
-   gbuf[7]= *(ptrTTL+0); 
+   gbuf[4]= TTL >> 24;
+   gbuf[5]= TTL >> 16;
+   gbuf[6]= TTL >> 8;
+   gbuf[7]= TTL;
 
    
    //// RDLEN and RDATA
@@ -793,9 +785,8 @@ int dns_get_answer(char* argval)
 	RDLEN = str2hex(field3, rdata, 512); // should be 4 if IP address
      }
    
-   ptrRDLEN = (u_int8_t*) &RDLEN;
-   gbuf[8] = *(ptrRDLEN+1);
-   gbuf[9] = *(ptrRDLEN+0);
+   gbuf[8] = RDLEN >> 8;
+   gbuf[9] = RDLEN;
 
    
    // finally write rdata

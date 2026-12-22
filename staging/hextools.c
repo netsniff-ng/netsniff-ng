@@ -237,34 +237,7 @@ u_int32_t str2ip32 (char* str)
 // This version does the same as str2ip32() but in 'network byte order'
 u_int32_t str2ip32_rev (char* str)
 {
-	u_int32_t ip = 0;
-	unsigned int a,b,c,d;
-	int r;
-	
-	// check whether str really contains an IP address
-	if (strlen(str)<3) return 0;
-	if (str==NULL) return 0;
-	
-	if ((r=sscanf(str,"%i.%i.%i.%i",&a,&b,&c,&d))==0) return 0;
-	if (r==EOF) return 0;
-		
-	/* or an alternative method...
-	// these are the four bytes of a dotted decimal notation IP address:
-	a = (unsigned int) strtol(strtok(str,"."), (char **)NULL, 10);
-	b = (unsigned int) strtol(strtok(NULL,"."), (char **)NULL, 10);
-	c = (unsigned int) strtol(strtok(NULL,"."), (char **)NULL, 10);
-	d = (unsigned int) strtol(strtok(NULL,"."), (char **)NULL, 10);
-	*/
-	
-	if ((a>255)||(b>255)||(c>255)||(d>255)) return 0;
-	
-	ip = a + b*256 + c*256*256 + d*256*256*256;
-      
-	//check with: 
-	//printf("str2ip32 got 4 bytes: %i %i %i %i\n",a,b,c,d); 
-	//printf("str2ip32 returned %u\n",ip);
-	
-	return ip;
+	return htonl(str2ip32(str));
 }
 
 

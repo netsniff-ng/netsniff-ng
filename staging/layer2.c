@@ -27,6 +27,7 @@
 #include "mz.h"
 #include "cli.h"
 
+#include <endian.h>
 
 
 #define MZ_ARP_HELP \
@@ -445,8 +446,7 @@ int send_bpdu(void) {
    u_int16_t
      vlan=0;
    u_int8_t
-     priority=0x00,
-     *x;
+     priority=0x00;
    int 
      tag=0;
    
@@ -634,9 +634,8 @@ int send_bpdu(void) {
 	bpdu_payload[3] = 0x00;
 	bpdu_payload[4] = 0x02;
         vlan = (u_int16_t) str2int(argval);
-        x = (u_int8_t*) &vlan;
-	bpdu_payload[5] = *(x+1);
-	bpdu_payload[6] = *(x);
+	bpdu_payload[5] = vlan >> 8;
+	bpdu_payload[6] = vlan;
 	bpdu_payload_s = 7;
 	     
 	tag=1; // set the default: Use 802.1Q tag !!!
@@ -719,6 +718,8 @@ int send_bpdu(void) {
    if (bpdumode==1)    // Prepare CONFIGURATION BPDU:
      {
 
+	// libnet copies the four timers as they are in memory. The fields count
+	// 1/256 sec, so with the low byte first, values up to 255 are seconds.
 	t = libnet_build_stp_conf (id, 
 				   version, 
 				   bpdu_type,
@@ -727,10 +728,10 @@ int send_bpdu(void) {
 				   root_pc, 
 				   bridge_id,
 				   port_id, 
-				   message_age, 
-				   max_age,
-				   hello_time, 
-				   f_delay,
+				   htole16(message_age),
+				   htole16(max_age),
+				   htole16(hello_time),
+				   htole16(f_delay),
 				   (bpdu_payload_s) ? bpdu_payload : NULL,
 				   bpdu_payload_s,
 				   l, 

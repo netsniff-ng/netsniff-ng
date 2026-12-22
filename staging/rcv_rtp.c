@@ -415,8 +415,6 @@ void got_rtp_packet(u_char *args,
 
 	int32_t ltemp;
 	
-	u_int8_t *x,*y;
-	
 	char dummy[256];
 	char ts_hms[10];
 	unsigned char *dum;
@@ -427,12 +425,7 @@ void got_rtp_packet(u_char *args,
 	if (compare4B((u_int8_t*) &rtp->ssrc, mz_ssrc)==0) {
 		// we got a valid RTP packet from a Mausezahn instance
 		// Get current SQNR and store it in 'sqnr_cur' in host byte order
-		x  = (u_int8_t*) &rtp->sqnr;
-		y  = (u_int8_t*) &sqnr_cur;
-		
-		*y = *(x+1);
-		y++;
-		*y = *x;
+		sqnr_cur = ntohs(rtp->sqnr);
 
 		/////////////////////////////////////////////////////////////////////
 		// Packet drop and disorder detection:

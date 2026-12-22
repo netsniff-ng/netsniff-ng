@@ -191,7 +191,7 @@ int mops_update_rtp (struct mops * mp)
 int mops_update_rtp_dynamics (struct mops * mp)
 {
 	struct mops_ext_rtp * pd;
-	struct timespec ct;
+	struct mz_timestamp ct;
 	int j, i = mp->begin_MSG;
 	
 	pd = mp->p_desc;  if (pd==NULL) return 1;  
@@ -213,9 +213,9 @@ int mops_update_rtp_dynamics (struct mops * mp)
 	switch (pd->x_type) {
 	 case 42: // Mausezahn extension header: Update timestamps
 		j = i + pd->rtp_header_len; // points to first byte of timestamp of MZ extension header
-		clock_gettime(CLOCK_MONOTONIC, &ct);
-		mops_hton4 ((u_int32_t*) &ct.tv_sec,  &mp->frame[j-16]);
-		mops_hton4 ((u_int32_t*) &ct.tv_nsec, &mp->frame[j-12]);
+		getcurtime(&ct);
+		mops_hton4 (&ct.sec,  &mp->frame[j-16]);
+		mops_hton4 (&ct.nsec, &mp->frame[j-12]);
 //[TODO] **** estimated peer timestamp **** PSEUDOCODE FOLLOWING:
 //              if (peer_exists) {
 //                 get_peer_timestamp_estimation(&est);

@@ -112,16 +112,13 @@ unsigned int create_tlv (u_int16_t        type,       // The 16-bit TYPE number
 			 u_int8_t        *target)     // the RESULT i. e. the complete TLV
 {
    unsigned int tlvlen;
-   u_int8_t *x;
    
-   x = (u_int8_t*) &type;    // set TYPE
-   target[0] = *(x+1);
-   target[1] = *(x);
+   target[0] = type >> 8;    // set TYPE
+   target[1] = type;
    
    tlvlen = value_len + 4;   // set VALUE
-   x = (u_int8_t*) &tlvlen; 
-   target[2] = *(x+1);
-   target[3] = *(x);
+   target[2] = tlvlen >> 8;
+   target[3] = tlvlen;
 
    target+=4;
    memcpy((void*) target, (void*) value, (size_t) value_len);
@@ -169,7 +166,6 @@ int send_cdp(void)
    
    u_int8_t 
      packet[MAX_PAYLOAD_SIZE], // this one will finally contain the whole cdp packet (without LLC/SNAP!)
-     *x,
      value[1024],   // USE THIS FOR ANYTHING YOU LIKE !!!
      value1[1024],  // This one is reserved for some code - Don't use it again!
      value2[1024],  // This one is reserved for some code - Don't use it again!
@@ -345,7 +341,6 @@ int send_cdp(void)
    if (getarg(tx.arg_string,"tlv_address", argval)==1)
      {
 	dummy32 = str2ip32 (argval);
-	x = (u_int8_t*) &dummy32;
 	value[0] = 0x00; // NrOfAddr
 	value[1] = 0x00;
 	value[2] = 0x00;
@@ -358,10 +353,10 @@ int send_cdp(void)
 	
 	value[8] = 0x04; // AddrLen
 	
-	value[9] = *(x+3);
-	value[10] = *(x+2);
-	value[11] = *(x+1);
-	value[12] = *(x);
+	value[9] = dummy32 >> 24;
+	value[10] = dummy32 >> 16;
+	value[11] = dummy32 >> 8;
+	value[12] = dummy32;
 
 	tlv_len = create_tlv (2, value, 13, tlv);
 	memcpy((void*) tx.cdp_payload+next_pbyte, (void*) tlv, tlv_len);
@@ -452,9 +447,8 @@ int send_cdp(void)
 	     fprintf(stderr," mz/WARNING: native VLAN value exceeds max value (4095) - hope you know what you do!\n");
 	  }
 	
-	x = (u_int8_t*) &dummy16;
-	value[0] = *(x+1);
-	value[1] = *(x);
+	value[0] = dummy16 >> 8;
+	value[1] = dummy16;
 	tlv_len = create_tlv (10, value, 2, tlv);
 	memcpy((void*) tx.cdp_payload+next_pbyte, (void*) tlv, tlv_len);
 	next_pbyte += tlv_len;
@@ -495,7 +489,6 @@ int send_cdp(void)
    if (getarg(tx.arg_string,"tlv_mgmt", argval)==1)
      {
 	dummy32 = str2ip32 (argval);
-	x = (u_int8_t*) &dummy32;
 	value[0] = 0x00; // NrOfAddr
 	value[1] = 0x00;
 	value[2] = 0x00;
@@ -508,10 +501,10 @@ int send_cdp(void)
 	
 	value[8] = 0x04; // AddrLen
 	
-	value[9] = *(x+3);
-	value[10] = *(x+2);
-	value[11] = *(x+1);
-	value[12] = *(x);
+	value[9] = dummy32 >> 24;
+	value[10] = dummy32 >> 16;
+	value[11] = dummy32 >> 8;
+	value[12] = dummy32;
 
 	tlv_len = create_tlv (22, value, 13, tlv);
 	memcpy((void*) tx.cdp_payload+next_pbyte, (void*) tlv, tlv_len);
@@ -640,9 +633,8 @@ int send_cdp(void)
      {
 	tx.cdp_sum = checksum16(packet_s, packet); 
      }
-   x = (u_int8_t *) &tx.cdp_sum;          
-   packet[2] = *(x+1);
-   packet[3] = *(x);
+   packet[2] = tx.cdp_sum >> 8;
+   packet[3] = tx.cdp_sum;
    
    // CHECK the CDP packet
    //bs2str(packet, pld, packet_s);
@@ -738,9 +730,8 @@ int send_cdp(void)
 	     tx.eth_payload[10] = 0x00;  // reset the checksum
 	     tx.eth_payload[11] = 0x00;
 	     tx.cdp_sum = checksum16(tx.eth_payload_s-8, tx.eth_payload+8); 
-	     x = (u_int8_t *) &tx.cdp_sum;          
-	     tx.eth_payload[10] = *(x+1);
-	     tx.eth_payload[11] = *(x);
+	     tx.eth_payload[10] = tx.cdp_sum >> 8;
+	     tx.eth_payload[11] = tx.cdp_sum;
 	     
 	     t = libnet_build_802_3 (tx.eth_dst, 
 				     tx.eth_src,

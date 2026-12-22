@@ -106,7 +106,7 @@ int mops_dot1Q_cfi (struct mops *mp, int k)
 //  
 int mops_dot1Q (struct mops *mp, int i, int m, u_int16_t v, u_int16_t c)
 {
-	u_int8_t *ptr, c8;
+	u_int8_t c8;
    
 	if (i>=MAX_MOPS_DOT1Q_TAGS) return 1;  // max number of tags, see definitions in mops.h
 	if ((v>4095)||(c>7)) return 1;         // greater values do not make sense
@@ -116,10 +116,8 @@ int mops_dot1Q (struct mops *mp, int i, int m, u_int16_t v, u_int16_t c)
 	c8 = (u_int8_t) c;
 	mp->dot1Q[4*i+0]= 0x81;
 	mp->dot1Q[4*i+1]= 0x00;
-	ptr = (u_int8_t*) &v;
-	mp->dot1Q[4*i+3]=*ptr;
-	mp->dot1Q[4*i+2]=*(ptr+1);
-	mp->dot1Q[4*i+2]^= (c8 << 5);
+	mp->dot1Q[4*i+2]= (u_int8_t) ((c8 << 5) | (v >> 8));
+	mp->dot1Q[4*i+3]= (u_int8_t) (v & 0xff);
 	
 	if (m) {
 		mp->dot1Q_s=4*(1+i);  // NOTE: dot1Q_s = current tag position + 1
