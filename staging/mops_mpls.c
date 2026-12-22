@@ -40,18 +40,15 @@
 // 
 int mops_mpls(struct mops *mp, int i, int m, u_int32_t Label, u_int8_t Exp, u_int8_t TTL)
 {
-   u_int8_t *ptr;
-
    if ((m) && (i>=m)) return 1; // label index greater than number of labels!
    if (Label > 1048575) return 1;
    if (Exp > 7) return 1;
 
    // Create binary tag: Label(20) EXP(3) BoS(1) TTL(8)
    Label <<= 4;
-   ptr = (u_int8_t *) &Label;
-   mp->mpls[4*i+0] = *(ptr+2);
-   mp->mpls[4*i+1] = *(ptr+1);
-   mp->mpls[4*i+2] = *(ptr+0);
+   mp->mpls[4*i+0] = Label >> 16;
+   mp->mpls[4*i+1] = Label >> 8;
+   mp->mpls[4*i+2] = Label;
    Exp <<= 1;
    mp->mpls[4*i+2] |= Exp;
    mp->mpls[4*i+3] = TTL;

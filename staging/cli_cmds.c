@@ -23,6 +23,9 @@
 #include "mops.h"
 #include "llist.h"
 
+// The four bytes of an IPv4 address in host byte order, for printf
+#define IP4_BYTES(ip) ((ip) >> 24) & 0xff, ((ip) >> 16) & 0xff, ((ip) >> 8) & 0xff, (ip) & 0xff
+
 // Callback functions for the commands.
 // __FUNCTION__ contains the name of the current callback function (for troubleshootig)
 
@@ -488,37 +491,29 @@ int show_packets(struct cli_def *cli, const char *command, char *argv[], int arg
 	if (mp->use_IP)
 	  {
 	     // Source IP settings:
-	     x0 = (unsigned char*) & clipkt->ip_src;
 	     line2[0]=0x00;
 	     if (clipkt->ip_src_isrange) 
 	       {
-		  x1 = (unsigned char*) & clipkt->ip_src_start;
-		  x2 = (unsigned char*) & clipkt->ip_src_stop;
 		  sprintf(line2, "%u.%u.%u.%u-%u.%u.%u.%u",
-			  (unsigned char) *(x1+3), (unsigned char) *(x1+2), (unsigned char) *(x1+1) , (unsigned char) *x1,
-			  (unsigned char) *(x2+3), (unsigned char) *(x2+2), (unsigned char) *(x2+1) , (unsigned char) *x2);
+			  IP4_BYTES(clipkt->ip_src_start), IP4_BYTES(clipkt->ip_src_stop));
 	       }
 	     sprintf(line, "SA=%u.%u.%u.%u %s %s %s",
-		     (unsigned char) *(x0+3), (unsigned char) *(x0+2), (unsigned char) *(x0+1) , (unsigned char) *x0,
+		     IP4_BYTES(clipkt->ip_src),
 		     (clipkt->ip_src_israndom) ? "RANDOM" : "(not random)",
 		     (clipkt->ip_src_isrange) ? "RANGE:" : "(no range)",
 		     line2);
 				
 	     cli_print(cli, "  IP:  %s\r", line);
 	     //Destination IP settings:
-	     x0 = (unsigned char*) & clipkt->ip_dst;
 	     line2[0]=0x00;
 	     if (clipkt->ip_dst_isrange) 
 	       {
-		  x1 = (unsigned char*) & clipkt->ip_dst_start;
-		  x2 = (unsigned char*) & clipkt->ip_dst_stop;
 		  sprintf(line2, "%u.%u.%u.%u-%u.%u.%u.%u",
-			  (unsigned char) *(x1+3), (unsigned char) *(x1+2), (unsigned char) *(x1+1) , (unsigned char) *x1,
-			  (unsigned char) *(x2+3), (unsigned char) *(x2+2), (unsigned char) *(x2+1) , (unsigned char) *x2);
+			  IP4_BYTES(clipkt->ip_dst_start), IP4_BYTES(clipkt->ip_dst_stop));
 	       }
 	     
 	     sprintf(line, "DA=%u.%u.%u.%u %s %s",
-		     (unsigned char) *(x0+3), (unsigned char) *(x0+2), (unsigned char) *(x0+1) , (unsigned char) *x0,
+		     IP4_BYTES(clipkt->ip_dst),
 		     (clipkt->ip_dst_isrange) ? "RANGE:" : "(no range)",
 		     line2);
 	     cli_print(cli, "       %s\r", line);
@@ -813,12 +808,10 @@ int show_set(struct cli_def *cli, const char *command, char *argv[], int argc)
 
    if (tx.ip_src_isrange)
      {
-	x = (unsigned char *) &tx.ip_src_start;
-	cli_print(cli, "Source IP range start:         %i.%i.%i.%i\r",
-		  *(x+3), *(x+2), *(x+1), *x);
-	x = (unsigned char *) &tx.ip_src_stop;
-	cli_print(cli, "Source IP range stop:          %i.%i.%i.%i\r",
-		  *(x+3), *(x+2), *(x+1), *x);
+	cli_print(cli, "Source IP range start:         %u.%u.%u.%u\r",
+		  IP4_BYTES(tx.ip_src_start));
+	cli_print(cli, "Source IP range stop:          %u.%u.%u.%u\r",
+		  IP4_BYTES(tx.ip_src_stop));
      }
    else
      {
@@ -830,12 +823,10 @@ int show_set(struct cli_def *cli, const char *command, char *argv[], int argc)
    
    if (tx.ip_dst_isrange)
      {
-	x = (unsigned char *) &tx.ip_dst_start;
-	cli_print(cli, "Destination IP range start:    %i.%i.%i.%i\r",
-		  *(x+3), *(x+2), *(x+1), *x);
-	x = (unsigned char *) &tx.ip_dst_stop;
-	cli_print(cli, "Destination IP range stop:     %i.%i.%i.%i\r",
-		  *(x+3), *(x+2), *(x+1), *x);
+	cli_print(cli, "Destination IP range start:    %u.%u.%u.%u\r",
+		  IP4_BYTES(tx.ip_dst_start));
+	cli_print(cli, "Destination IP range stop:     %u.%u.%u.%u\r",
+		  IP4_BYTES(tx.ip_dst_stop));
      }
    else
      {
