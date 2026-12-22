@@ -445,8 +445,7 @@ int send_bpdu(void) {
    u_int16_t
      vlan=0;
    u_int8_t
-     priority=0x00,
-     *x;
+     priority=0x00;
    int 
      tag=0;
    
@@ -634,9 +633,8 @@ int send_bpdu(void) {
 	bpdu_payload[3] = 0x00;
 	bpdu_payload[4] = 0x02;
         vlan = (u_int16_t) str2int(argval);
-        x = (u_int8_t*) &vlan;
-	bpdu_payload[5] = *(x+1);
-	bpdu_payload[6] = *(x);
+	bpdu_payload[5] = vlan >> 8;
+	bpdu_payload[6] = vlan;
 	bpdu_payload_s = 7;
 	     
 	tag=1; // set the default: Use 802.1Q tag !!!
